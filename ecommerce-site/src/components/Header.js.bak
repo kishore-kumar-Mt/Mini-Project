@@ -1,0 +1,215 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { 
+  FaSearch, 
+  FaShoppingCart, 
+  FaUserAlt, 
+  FaSignInAlt, 
+  FaSignOutAlt, 
+  FaBars, 
+  FaTimes, 
+  FaGamepad, 
+  FaChartLine 
+} from 'react-icons/fa';
+import { getCurrentUser, logoutUser } from '../utils/userUtils';
+import './Header.css';
+
+function Header({ cartCount, search = '', onSearch, onCartClick, isSearching = false, isAuthenticated: propIsAuthenticated, onLogout }) {
+  const [isAuthenticated, setIsAuthenticated] = useState(propIsAuthenticated || false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(search || '');
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Check authentication status when component mounts or prop changes
+  useEffect(() => {
+    const checkAuth = () => {
+      const user = getCurrentUser();
+      setIsAuthenticated(!!user);
+      setCurrentUser(user);
+    };
+    
+    checkAuth();
+    
+    // Set up storage event listener to detect auth changes in other tabs
+    const handleStorageChange = () => {
+      checkAuth();
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [propIsAuthenticated]);
+  
+  // Sync search query with parent component
+  useEffect(() => {
+    setSearchQuery(search || '');
+  }, [search]);
+
+  // Handle scroll effect for header
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  
+  const handleInputChange = (e) => {
+    const value = e.target.value;
+    setSearchQuery(value);
+    // If input is cleared, clear the search
+    if (!value.trim()) {
+      onSearch('');
+    }
+  };
+  
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    onSearch(searchQuery);
+    // Close mobile menu if open
+    if (isMenuOpen) {
+      setIsMenuOpen(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      // Call the provided onLogout function if it exists
+      if (typeof onLogout === 'function') {
+        onLogout();
+      }
+      
+      // Clear user data
+      logoutUser();
+      
+      // Update state
+      setIsAuthenticated(false);
+      setCurrentUser(null);
+      
+      // Close mobile menu if open
+      if (isMenuOpen) {
+        setIsMenuOpen(false);
+      }
+      
+      // Redirect to home page
+      navigate('/');
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
+  };
+
+  // Don't render header on login/signup pages
+  if (location.pathname === '/login' || location.pathname === '/register') {
+    return null;
+  }
+
+  return (
+    <header className={`header ${isScrolled ? 'scrolled' : ''} ${isMenuOpen ? 'menu-open' : ''}`}>
+      <div className="header-container">
+        <div className="logo-container">
+          <Link to="/" className="logo" onClick={() => isMenuOpen && setIsMenuOpen(false)}>
+            <FaGamepad className="logo-icon" />
+            <span>GameHub</span>
+          </Link>
+          <button 
+            className="mobile-menu-toggle" 
+            onClick={toggleMenu}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          >
+            {isMenuOpen ? <FaTimes /> : <FaBars />}
+          </button>
+        </div>
+        
+        <nav className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
+          <Link to="/" className="nav-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>Home</Link>
+          <Link to="/products" className="nav-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>Shop</Link>
+          <Link to="/deals" className="nav-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>Deals</Link>
+          <Link to="/about" className="nav-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>About</Link>
+          <Link to="/contact" className="nav-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>Contact</Link>
+          
+          {isAuthenticated && currentUser?.role === 'admin' && (
+            <Link to="/admin" className="nav-link admin-link" onClick={() => isMenuOpen && setIsMenuOpen(false)}>
+              <FaChartLine /> Admin
+            </Link>
+          )}
+        </nav>
+        
+        <div className="header-actions">
+          <form className="search-form" onSubmit={handleSearch}>
+            <input
+              type="text"
+              placeholder="Search games..."
+              value={searchQuery}
+              onChange={handleInputChange}
+              className="search-input"
+              disabled={isSearching}
+            />
+            <button 
+              type="submit" 
+              className="search-button"
+              disabled={isSearching}
+              aria-label="Search"
+            >
+              {isSearching ? <div className="spinner"></div> : <FaSearch />}
+            </button>
+          </form>
+          
+          <button 
+            className="cart-button" 
+            onClick={() => {
+              onCartClick();
+              if (isMenuOpen) setIsMenuOpen(false);
+            }}
+            aria-label="Shopping Cart"
+          >
+            <FaShoppingCart />
+            {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+          </button>
+          
+          {isAuthenticated ? (
+            <div className="user-menu">
+              <Link 
+                to="/account" 
+                className="account-button" 
+                aria-label="My Account" 
+                title={currentUser?.name || 'My Account'}
+                onClick={() => isMenuOpen && setIsMenuOpen(false)}
+              >
+                <FaUserAlt />
+                <span className="user-name">{currentUser?.name?.split(' ')[0] || 'Account'}</span>
+              </Link>
+              <button 
+                className="logout-button" 
+                onClick={handleLogout}
+                aria-label="Logout"
+                title="Logout"
+              >
+                <FaSignOutAlt />
+              </button>
+            </div>
+          ) : (
+            <Link 
+              to="/login" 
+              className="login-button"
+              onClick={() => isMenuOpen && setIsMenuOpen(false)}
+            >
+              <FaSignInAlt />
+              <span>Login</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Header;

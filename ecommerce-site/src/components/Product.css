@@ -1,0 +1,229 @@
+.product-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid rgba(57, 255, 20, 0.2);
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transform: translateY(0);
+}
+
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neon-green), #00ff88);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(57, 255, 20, 0.15);
+  border-color: var(--neon-green);
+}
+
+.product-card:hover::before {
+  opacity: 1;
+}
+
+.product-image-container {
+  position: relative;
+  overflow: hidden;
+  padding-top: 75%; /* 4:3 aspect ratio */
+}
+
+.product-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.05);
+}
+
+.product-info {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  align-items: center;
+  text-align: center;
+}
+
+.product-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 8px 0 16px;
+  flex-grow: 1;
+  line-height: 1.5;
+}
+
+.product-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.product-price {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--neon-green);
+  margin: 10px 0;
+  width: 100%;
+  text-align: center;
+  padding: 8px 0;
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+  letter-spacing: 0.5px;
+}
+
+.add-cart-btn {
+  background: transparent;
+  color: var(--neon-green);
+  border: 2px solid var(--neon-green);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-cart-btn:hover {
+  background: var(--neon-green);
+  color: #000;
+  box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+  transform: translateY(-2px);
+}
+
+.add-cart-btn:active {
+  transform: translateY(0);
+  overflow: visible;
+}
+
+.product-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--neon-green);
+  color: #000;
+  font-weight: 700;
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+  animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.star {
+  color: #444;
+  font-size: 0.9rem;
+  margin-right: 2px;
+}
+
+.star.filled {
+  color: #ffd700;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+}
+
+.star.half {
+  position: relative;
+  color: #444;
+}
+
+.star.half::before {
+  content: '\f005';
+  position: absolute;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+  color: #ffd700;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+}
+
+.rating-value {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.cart-icon {
+  font-size: 0.9rem;
+  transition: transform 0.3s ease;
+}
+
+.add-cart-btn:hover .cart-icon {
+  transform: translateX(2px) rotate(-10deg);
+}
+
+/* Add a subtle glitch effect on hover */
+@keyframes glitch {
+  0% { text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.726), -0.05em -0.03em 0 rgba(0, 255, 0, 0.75), -0.03em 0.05em 0 rgba(0, 0, 255, 0.75); }
+  14% { text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75), -0.05em -0.03em 0 rgba(0, 255, 0, 0.75), -0.03em 0.05em 0 rgba(0, 0, 255, 0.75); }
+  15% { text-shadow: -0.05em -0.03em 0 rgba(255, 0, 0, 0.75), 0.025em 0.025em 0 rgba(148, 206, 148, 0.75), -0.05em -0.05em 0 rgba(0, 0, 255, 0.75); }
+  49% { text-shadow: -0.05em -0.03em 0 rgba(255, 0, 0, 0.75), 0.025em 0.025em 0 rgba(0, 255, 0, 0.75), -0.05em -0.05em 0 rgba(0, 0, 255, 0.75); }
+  50% { text-shadow: 0.03em 0.05em 0 rgba(255, 0, 0, 0.75), 0.03em 0.05em 0 rgba(0, 255, 0, 0.75), 0.03em 0.05em 0 rgba(0, 0, 255, 0.75); }
+  99% { text-shadow: 0.03em 0.05em 0 rgba(255, 0, 0, 0.75), 0.03em 0.05em 0 rgba(0, 255, 0, 0.75), 0.03em 0.05em 0 rgba(0, 0, 255, 0.75); }
+  100% { text-shadow: -0.03em 0 0 rgba(255, 0, 0, 0.75), -0.03em 0 0 rgba(116, 161, 116, 0.75), -0.03em 0 0 rgba(0, 0, 255, 0.75); }
+}
+
+/* Apply glitch effect to price on hover */
+.product-card:hover .product-price {
+  animation: glitch 1s infinite;
+}
+
+/* Add a subtle pulse animation to the add to cart button */
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(57, 255, 20, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0); }
+}
+
+.product-card:hover .add-cart-btn {
+  animation: pulse 2s infinite;
+}
